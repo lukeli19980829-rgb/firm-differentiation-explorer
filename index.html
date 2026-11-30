@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All-Industry Firm Differentiation Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Research prototype · all industries</div>
+      <h1>Firm Differentiation Product-Space Explorer</h1>
+      <p>Explore business-description positions, industry filters, and precomputed closest competitors across 49,098 firm-years.</p>
+    </div>
+    <div class="hero-stat">
+      <strong id="heroCount">49,098</strong>
+      <span>firm-years</span>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <label>Year
+      <select id="yearSel"></select>
+    </label>
+    <div class="filter-field industry-field">
+      <span class="field-label">Industries</span>
+      <details id="industryPicker" class="multi-picker">
+        <summary class="picker-summary">
+          <span>Choose industries</span>
+          <span id="industryCount" class="hint"></span>
+        </summary>
+        <div class="picker-panel">
+          <div class="picker-actions">
+            <button id="allIndustries" class="btn secondary" type="button">Select all</button>
+            <button id="clearIndustries" class="btn secondary" type="button">Clear</button>
+          </div>
+          <div id="industryChecklist" class="checklist"></div>
+        </div>
+      </details>
+    </div>
+    <label class="search-field">Search firm
+      <span class="search-control">
+        <input id="searchInput" type="text" placeholder="e.g. 000012 or F0001" autocomplete="off">
+        <button id="searchBtn" class="btn" type="button">Search</button>
+      </span>
+    </label>
+    <label class="inline-check">
+      <input id="anonToggle" type="checkbox"> Anonymize firm IDs
+    </label>
+  </section>
+
+  <nav class="tabs" aria-label="Views">
+    <button class="tab active" data-view="space" type="button">Product space</button>
+    <button class="tab" data-view="ego" type="button">Ego network</button>
+    <button class="tab" data-view="overview" type="button">Industry overview</button>
+    <button class="tab" data-view="trajectory" type="button">Firm trajectory</button>
+  </nav>
+
+  <main>
+    <section id="view-space" class="view active">
+      <div class="control-row">
+        <label>Color points by
+          <select id="colorMode">
+            <option value="industry">Industry</option>
+            <option value="centrality">Centrality</option>
+          </select>
+        </label>
+        <span id="spaceCount" class="hint"></span>
+      </div>
+      <div class="plot-grid">
+        <div class="plot-card">
+          <div id="plotSpace" class="plot"></div>
+          <div class="hint">Click a point to inspect the firm. Scatter points are subsampled by the selected year and industries.</div>
+        </div>
+        <aside class="side-card" id="detailPanel">
+          <p class="muted">Select a firm to see details and its closest competitors.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-ego" class="view">
+      <div class="control-row">
+        <label>Peer set
+          <select id="egoMode">
+            <option value="own">Within same industry</option>
+            <option value="global">Across all industries</option>
+          </select>
+        </label>
+        <label>Max peers
+          <input id="egoMax" type="range" min="1" max="20" value="10">
+          <span id="egoMaxLabel" class="hint">10</span>
+        </label>
+        <div class="filter-field peer-industry-field">
+          <span class="field-label">Peer industries</span>
+          <details id="egoIndustryPicker" class="multi-picker compact">
+            <summary class="picker-summary">
+              <span>Choose industries</span>
+              <span id="egoIndustryCount" class="hint"></span>
+            </summary>
+            <div class="picker-panel">
+              <div class="picker-actions">
+                <button id="egoAllIndustries" class="btn secondary" type="button">Select all</button>
+                <button id="egoClearIndustries" class="btn secondary" type="button">Clear</button>
+              </div>
+              <div id="egoIndustryChecklist" class="checklist"></div>
+            </div>
+          </details>
+        </div>
+        <span id="egoSummary" class="hint"></span>
+      </div>
+      <div class="plot-grid">
+        <div class="plot-card">
+          <div id="egoPlot" class="plot"></div>
+          <div class="hint">Edge color and opacity encode similarity; edge width is fixed. Exact values are in the table.</div>
+        </div>
+        <aside class="side-card">
+          <div id="egoInfo"></div>
+          <div id="egoTable" class="table-wrap"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-overview" class="view">
+      <div class="control-row">
+        <span id="overviewCount" class="hint"></span>
+      </div>
+      <div id="overviewCards" class="cards"></div>
+      <div class="two-col">
+        <div class="plot-card"><div id="overviewHist" class="plot-small"></div></div>
+        <div class="plot-card"><div id="overviewTable" class="table-wrap"></div></div>
+      </div>
+    </section>
+
+    <section id="view-trajectory" class="view">
+      <div class="control-row">
+        <label>Firm code / ID
+          <input id="trajectoryInput" type="text" placeholder="e.g. 000012 or F0001" autocomplete="off">
+        </label>
+        <button id="trajectoryBtn" class="btn" type="button">Show trajectory</button>
+        <span class="muted">The trajectory is based on within-industry centrality in the global UMAP view.</span>
+      </div>
+      <div class="two-col">
+        <div class="plot-card"><div id="trajectoryPlot" class="plot-small"></div></div>
+        <div class="plot-card"><div id="trajectoryXY" class="plot-small"></div></div>
+      </div>
+      <div id="trajectoryTable" class="table-wrap"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Data.</strong> Manufacturing and non-manufacturing firm-years with available keywords and BERT embeddings. Global UMAP is a 2D approximation for navigation, not precise distance. Ego candidates are precomputed top-20 within-industry and top-20 global peers.</p>
+    <p class="muted">No MD&amp;A full text is shown. Firm IDs are public stock codes by default; use the anonymize toggle for a masked view.</p>
+  </footer>
+
+  <script src="assets/plotly.min.js"></script>
+  <script src="data/dashboard_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
